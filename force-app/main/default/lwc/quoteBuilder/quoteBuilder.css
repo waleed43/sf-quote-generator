@@ -1,0 +1,14 @@
+.num {
+    text-align: right;
+}
+.results {
+    position: absolute;
+    z-index: 10;
+    width: 100%;
+    max-height: 240px;
+    overflow-y: auto;
+}
+.totals {
+    max-width: 22rem;
+    margin-left: auto;
+}

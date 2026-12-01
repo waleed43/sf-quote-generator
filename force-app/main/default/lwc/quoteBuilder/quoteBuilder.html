@@ -1,0 +1,218 @@
+<template>
+    <lightning-card title="Quote Builder" icon-name="standard:quotes">
+        <div slot="actions">
+            <lightning-badge label={status} class="slds-m-right_small" data-id="status"></lightning-badge>
+        </div>
+        <div class="slds-p-horizontal_medium">
+            <template lwc:if={error}>
+                <p class="slds-text-color_error" data-id="error">{error}</p>
+            </template>
+
+            <!-- Product picker -->
+            <template lwc:if={editable}>
+                <div class="slds-is-relative slds-m-bottom_medium">
+                    <lightning-input
+                        type="search"
+                        label="Add a product"
+                        placeholder="Search by name or code"
+                        value={searchTerm}
+                        onchange={handleSearch}
+                        data-id="search"
+                    ></lightning-input>
+                    <template lwc:if={hasResults}>
+                        <ul class="results slds-box slds-box_x-small slds-theme_default" data-id="results">
+                            <template for:each={results} for:item="p">
+                                <li
+                                    key={p.productId}
+                                    class="slds-grid slds-grid_vertical-align-center slds-p-vertical_xx-small"
+                                >
+                                    <span class="slds-col">
+                                        {p.name} <span class="slds-text-color_weak">({p.productCode})</span>
+                                    </span>
+                                    <lightning-formatted-number
+                                        value={p.unitPrice}
+                                        format-style="currency"
+                                        currency-code={currencyCode}
+                                        class="slds-m-right_small"
+                                    ></lightning-formatted-number>
+                                    <lightning-button-icon
+                                        icon-name="utility:add"
+                                        alternative-text="Add"
+                                        data-product-id={p.productId}
+                                        onclick={handleAddProduct}
+                                        data-id="add"
+                                    ></lightning-button-icon>
+                                </li>
+                            </template>
+                        </ul>
+                    </template>
+                </div>
+            </template>
+
+            <!-- Lines -->
+            <template lwc:if={hasLines}>
+                <table class="slds-table slds-table_cell-buffer slds-table_bordered" data-id="lines">
+                    <thead>
+                        <tr class="slds-line-height_reset">
+                            <th scope="col">Product</th>
+                            <th scope="col" class="num">Qty</th>
+                            <th scope="col" class="num">Unit price</th>
+                            <th scope="col" class="num">Discount %</th>
+                            <th scope="col" class="num">Line total</th>
+                            <th scope="col"></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <template for:each={rows} for:item="row">
+                            <tr key={row.key} data-id="row">
+                                <td>
+                                    <div class="slds-truncate">{row.name}</div>
+                                    <template lwc:if={row.error}>
+                                        <div class="slds-text-color_error slds-text-body_small" data-id="row-error">
+                                            {row.error}
+                                        </div>
+                                    </template>
+                                </td>
+                                <td class="num">
+                                    <lightning-input
+                                        type="number"
+                                        variant="label-hidden"
+                                        label="Quantity"
+                                        value={row.quantity}
+                                        min="0"
+                                        step="1"
+                                        data-key={row.key}
+                                        data-field="quantity"
+                                        onchange={handleLineChange}
+                                        disabled={readOnly}
+                                    ></lightning-input>
+                                </td>
+                                <td class="num">
+                                    <lightning-formatted-number
+                                        value={row.unitPrice}
+                                        format-style="currency"
+                                        currency-code={currencyCode}
+                                    ></lightning-formatted-number>
+                                </td>
+                                <td class="num">
+                                    <lightning-input
+                                        type="number"
+                                        variant="label-hidden"
+                                        label="Discount %"
+                                        value={row.discountPercent}
+                                        min="0"
+                                        max="100"
+                                        step="0.5"
+                                        data-key={row.key}
+                                        data-field="discountPercent"
+                                        onchange={handleLineChange}
+                                        disabled={readOnly}
+                                    ></lightning-input>
+                                    <template lwc:if={row.overThreshold}>
+                                        <lightning-icon
+                                            icon-name="utility:warning"
+                                            size="x-small"
+                                            variant="warning"
+                                            alternative-text="Needs approval"
+                                            title="Needs approval"
+                                        ></lightning-icon>
+                                    </template>
+                                </td>
+                                <td class="num">
+                                    <lightning-formatted-number
+                                        value={row.total}
+                                        format-style="currency"
+                                        currency-code={currencyCode}
+                                    ></lightning-formatted-number>
+                                </td>
+                                <td>
+                                    <lightning-button-icon
+                                        icon-name="utility:delete"
+                                        alternative-text="Remove"
+                                        data-key={row.key}
+                                        onclick={handleRemove}
+                                        disabled={readOnly}
+                                        data-id="remove"
+                                    ></lightning-button-icon>
+                                </td>
+                            </tr>
+                        </template>
+                    </tbody>
+                </table>
+            </template>
+            <template lwc:else>
+                <p class="slds-text-color_weak slds-p-vertical_small" data-id="empty">
+                    No lines yet. Search for a product to add it.
+                </p>
+            </template>
+
+            <!-- Totals -->
+            <div class="totals slds-m-top_medium">
+                <dl class="slds-list_horizontal slds-wrap">
+                    <dt class="slds-item_label">Subtotal</dt>
+                    <dd class="slds-item_detail num">
+                        <lightning-formatted-number
+                            value={totals.subtotal}
+                            format-style="currency"
+                            currency-code={currencyCode}
+                        ></lightning-formatted-number>
+                    </dd>
+                    <dt class="slds-item_label">Discount</dt>
+                    <dd class="slds-item_detail num">
+                        <lightning-formatted-number
+                            value={totals.discountAmount}
+                            format-style="currency"
+                            currency-code={currencyCode}
+                        ></lightning-formatted-number>
+                    </dd>
+                    <dt class="slds-item_label slds-text-title_bold">Total</dt>
+                    <dd class="slds-item_detail num slds-text-title_bold" data-id="total">
+                        <lightning-formatted-number
+                            value={totals.total}
+                            format-style="currency"
+                            currency-code={currencyCode}
+                        ></lightning-formatted-number>
+                    </dd>
+                </dl>
+                <template lwc:if={totals.requiresApproval}>
+                    <div
+                        class="slds-notify slds-notify_alert slds-alert_warning slds-m-top_small"
+                        role="alert"
+                        data-id="approval-warning"
+                    >
+                        A discount is above {threshold}%. This quote needs manager approval before the PDF can be
+                        generated.
+                    </div>
+                </template>
+            </div>
+
+            <!-- Actions -->
+            <div class="slds-m-top_medium slds-text-align_right">
+                <lightning-button
+                    label="Save"
+                    onclick={handleSave}
+                    disabled={saveDisabled}
+                    class="slds-m-left_x-small"
+                    data-id="save"
+                ></lightning-button>
+                <lightning-button
+                    label={submitLabel}
+                    variant="brand-outline"
+                    onclick={handleSubmit}
+                    disabled={submitDisabled}
+                    class="slds-m-left_x-small"
+                    data-id="submit"
+                ></lightning-button>
+                <lightning-button
+                    label="Generate PDF"
+                    variant="brand"
+                    icon-name="utility:pdf_ext"
+                    onclick={handlePdf}
+                    disabled={pdfDisabled}
+                    class="slds-m-left_x-small"
+                    data-id="pdf"
+                ></lightning-button>
+            </div>
+        </div>
+    </lightning-card>
+</template>

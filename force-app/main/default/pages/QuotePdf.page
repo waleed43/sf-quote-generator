@@ -1,0 +1,146 @@
+<apex:page
+    standardController="Quote__c"
+    extensions="QuotePdfController"
+    renderAs="pdf"
+    applyHtmlTag="false"
+    applyBodyTag="false"
+    showHeader="false"
+    sidebar="false"
+    standardStylesheets="false"
+>
+    <html>
+        <head>
+            <style type="text/css">
+                @page {
+                    size: A4;
+                    margin: 18mm 15mm;
+                }
+                body {
+                    font-family: Arial, Helvetica, sans-serif;
+                    font-size: 11px;
+                    color: #181818;
+                }
+                h1 {
+                    font-size: 22px;
+                    color: #0176d3;
+                    margin: 0;
+                }
+                .muted {
+                    color: #706e6b;
+                }
+                .header td {
+                    vertical-align: top;
+                }
+                table.lines {
+                    width: 100%;
+                    border-collapse: collapse;
+                    margin-top: 18px;
+                }
+                table.lines th {
+                    background: #0176d3;
+                    color: #ffffff;
+                    padding: 6px;
+                    text-align: left;
+                }
+                table.lines td {
+                    border-bottom: 1px solid #dddbda;
+                    padding: 6px;
+                }
+                .num {
+                    text-align: right;
+                }
+                table.totals {
+                    width: 40%;
+                    margin-left: 60%;
+                    margin-top: 12px;
+                }
+                table.totals td {
+                    padding: 4px 6px;
+                }
+                .grand {
+                    font-size: 14px;
+                    font-weight: bold;
+                    border-top: 2px solid #0176d3;
+                }
+                .terms {
+                    margin-top: 28px;
+                }
+            </style>
+        </head>
+        <body>
+            <table class="header" width="100%">
+                <tr>
+                    <td>
+                        <h1>Quote {!quote.Name}</h1>
+                        <div class="muted">{!companyName}</div>
+                    </td>
+                    <td class="num">
+                        <div>
+                            Issued:
+                            <apex:outputText value="{0,date,dd MMM yyyy}"
+                                ><apex:param value="{!issuedOn}"
+                            /></apex:outputText>
+                        </div>
+                        <div>
+                            Valid until:
+                            <apex:outputText value="{0,date,dd MMM yyyy}"
+                                ><apex:param value="{!quote.Valid_Until__c}"
+                            /></apex:outputText>
+                        </div>
+                        <div>Prepared by: {!quote.Owner.Name}</div>
+                    </td>
+                </tr>
+            </table>
+
+            <p>
+                <strong>Bill to</strong><br /> {!quote.Account__r.Name}<br /> {!quote.Account__r.BillingStreet}<br />
+                {!quote.Account__r.BillingCity} {!quote.Account__r.BillingCountry}
+            </p>
+
+            <table class="lines">
+                <tr>
+                    <th>Product</th>
+                    <th>Code</th>
+                    <th class="num">Qty</th>
+                    <th class="num">Unit price</th>
+                    <th class="num">Discount</th>
+                    <th class="num">Line total</th>
+                </tr>
+                <apex:repeat value="{!lines}" var="l">
+                    <tr>
+                        <td>{!l.Product_Name__c}</td>
+                        <td>{!l.Product_Code__c}</td>
+                        <td class="num"><apex:outputField value="{!l.Quantity__c}" /></td>
+                        <td class="num"><apex:outputField value="{!l.Unit_Price__c}" /></td>
+                        <td class="num">
+                            <apex:outputText value="{0,number,0.##}%"
+                                ><apex:param value="{!BLANKVALUE(l.Discount_Percent__c, 0)}"
+                            /></apex:outputText>
+                        </td>
+                        <td class="num"><apex:outputField value="{!l.Line_Total__c}" /></td>
+                    </tr>
+                </apex:repeat>
+            </table>
+
+            <table class="totals">
+                <tr>
+                    <td>Subtotal</td>
+                    <td class="num"><apex:outputField value="{!quote.Subtotal__c}" /></td>
+                </tr>
+                <tr>
+                    <td>Discount</td>
+                    <td class="num">- <apex:outputField value="{!quote.Discount_Amount__c}" /></td>
+                </tr>
+                <tr class="grand">
+                    <td class="grand">Total</td>
+                    <td class="num grand"><apex:outputField value="{!quote.Total__c}" /></td>
+                </tr>
+            </table>
+
+            <apex:outputPanel layout="block" styleClass="terms" rendered="{!NOT(ISBLANK(quote.Terms__c))}">
+                <strong>Terms</strong>
+                <p><apex:outputText value="{!quote.Terms__c}" /></p>
+            </apex:outputPanel>
+        </body>
+    </html>
+</apex:page>
