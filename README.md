@@ -4,6 +4,12 @@
 
 Reps build a quote in a Lightning Web Component: search products, set quantities and discounts, and watch totals update live. Any discount above a **configurable threshold** goes through an **approval process**. Once approved, one click renders a branded **Visualforce PDF** and saves it as a **File** on the quote.
 
+## Demo video
+
+[![Demo of sf-quote-generator](docs/demo/demo.gif)](docs/demo/demo.mp4)
+
+Click the preview to open the full 69 s walkthrough ([`docs/demo/demo.mp4`](docs/demo/demo.mp4)), recorded in a Salesforce Developer Edition org with clearly fake "Demo" data. Adds a product in the builder, shows the 20% discount warning, saves and approves, generates the PDF as a File, and shows the Approval History of a quote that was sent for approval. The PDF preview is not shown.
+
 ## The problem
 
 Without a CPQ licence, quotes often live in spreadsheets. Discounts get approved over chat (or not at all), totals are retyped by hand, and the PDF the customer receives does not match what is in Salesforce.
