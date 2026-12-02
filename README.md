@@ -95,8 +95,8 @@ sf apex run test --test-level RunLocalTests --code-coverage --result-format huma
 After deploy:
 
 1. **Approvers.** In Setup, go to **Queues → Quote Approvers** and add the users (or a role) who approve discounts.
-2. **Products.** Create a few active products with prices in the **Standard Price Book**.
-3. **Record page.** Open a Sales Quote, click **Edit Page**, drag **Quote Builder** onto the page, then save and activate.
+2. **Products.** Create a few active products with prices in the **Standard Price Book**, or run `sf apex run --file scripts/apex/demo-data.apex` for clearly fake "Demo" products and a sample quote.
+3. **Record page.** This is already set up. The deploy includes the **Sales Quotes** tab, page layouts, and the `Quote_Record_Page` FlexiPage, set as the default record page.
 4. **Optional.** In Setup, go to **Custom Metadata Types → Quote Setting → Default** to change the threshold or validity days.
 
 To try it, add two products, set one discount to 35% and click **Submit for approval**. Approve the request as a queue member, then click **Generate PDF**.
@@ -122,9 +122,35 @@ A GitHub Actions workflow that runs these checks is included at `ci/github-actio
 - Security by design: read-only status and totals for users, locked lines during approval, and FLS through a permission set
 - Testing: Apex (including the approval process end to end), Jest with mocked navigation, plus ESLint, Prettier and CI
 
-## Screenshots and demo
+## Tested in a Developer Edition org
 
-Screenshots and a short demo video will be added after the project is deployed to a Developer Edition org. The code has not been deployed to an org yet. Apex tests are written but have not been run in an org, while the LWC Jest tests, linting and formatting checks pass locally.
+Deployed with `sf project deploy start` to a free Salesforce Developer Edition org on 2 Dec 2026. The Apex tests were run there with `sf apex run test --code-coverage`:
+
+| Tests | Result      | Coverage of this project's classes and triggers |
+| ----- | ----------- | ----------------------------------------------- |
+| 16    | all passing | **98.2%** (220/224 lines)                       |
+
+![Apex test results](docs/screenshots/apex-test-results.png)
+
+## Screenshots
+
+These are from the demo org, with clearly fake "Demo" products and accounts. The approval and the PDF were run through the UI in that org.
+
+**25% discount: approval needed, PDF blocked**
+
+![Quote Builder with a discount above the threshold](docs/screenshots/quote-builder.png)
+
+**After "Submit for approval": locked, Pending Approval, with the Quote Approvers queue in Approval History**
+
+![Quote submitted for approval](docs/screenshots/quote-submitted-for-approval.png)
+
+**Under the threshold: approved, and the generated PDF saved as a File**
+
+![Approved quote with the PDF saved as a File](docs/screenshots/quote-approved-with-pdf.png)
+
+**The generated PDF** (the org's company name is blanked out)
+
+![Generated quote PDF](docs/screenshots/quote-pdf.png)
 
 ## Licence
 

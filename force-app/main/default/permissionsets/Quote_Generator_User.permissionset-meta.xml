@@ -109,4 +109,8 @@
         <apexPage>QuotePdf</apexPage>
         <enabled>true</enabled>
     </pageAccesses>
+    <tabSettings>
+        <tab>Quote__c</tab>
+        <visibility>Visible</visibility>
+    </tabSettings>
 </PermissionSet>
