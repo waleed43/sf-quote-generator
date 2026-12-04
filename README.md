@@ -8,7 +8,7 @@ Reps build a quote in a Lightning Web Component: search products, set quantities
 
 [![Demo of sf-quote-generator](docs/demo/demo.gif)](docs/demo/demo.mp4)
 
-Click the preview to open the full 69 s walkthrough ([`docs/demo/demo.mp4`](docs/demo/demo.mp4)), recorded in a Salesforce Developer Edition org with clearly fake "Demo" data. Adds a product in the builder, shows the 20% discount warning, saves and approves, generates the PDF as a File, and shows the Approval History of a quote that was sent for approval. The PDF preview is not shown.
+Click the preview to open the full 69 s walkthrough with English voiceover ([`docs/demo/demo.mp4`](docs/demo/demo.mp4); [transcript](docs/demo/narration.md)), recorded in a Salesforce Developer Edition org with clearly fake "Demo" data. Adds a product in the builder, shows the 20% discount warning, saves and approves, generates the PDF as a File, and shows the Approval History of a quote that was sent for approval. The PDF preview is not shown.
 
 ## The problem
 
